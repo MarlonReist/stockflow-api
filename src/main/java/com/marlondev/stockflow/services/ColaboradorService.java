@@ -27,16 +27,13 @@ public class ColaboradorService {
 
     @Transactional
     public ColaboradorResponseDTO salvarColaborador(ColaboradorRequestDTO dto){
-        if (colaboradorRepository.findByCpf(dto.getCpf()).isPresent()) {
-            throw new DatabaseException("Esse CPF já existe!");
-        }
+        String cpf = validarCpf(dto.getCpf(), null);
         Colaborador colaborador = new Colaborador();
         colaborador.setNome(dto.getNome());
-        colaborador.setCpf(dto.getCpf());
+        colaborador.setCpf(cpf);
         colaborador.setCargo(dto.getCargo());
         colaborador.setTelefone(dto.getTelefone());
-        Colaborador colaboradorSalvo = colaboradorRepository.save(colaborador);
-        return new ColaboradorResponseDTO(colaboradorSalvo);
+        return persistirColaborador(colaborador);
     }
 
     public ColaboradorResponseDTO buscarPorId(Long id){
@@ -63,16 +60,24 @@ public class ColaboradorService {
     public ColaboradorResponseDTO atualizarColaborador(Long id, ColaboradorRequestDTO dto){
         Colaborador existente = colaboradorRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
-        Colaborador outroColaborador = colaboradorRepository.findByCpf(dto.getCpf()).orElse(null);
+        String cpf = validarCpf(dto.getCpf(), id);
+        existente.setNome(dto.getNome());
+        existente.setCpf(cpf);
+        existente.setCargo(dto.getCargo());
+        existente.setTelefone(dto.getTelefone());
+        return persistirColaborador(existente);
+    }
 
-        if (outroColaborador == null || outroColaborador.getId().equals(existente.getId())) {
-            existente.setNome(dto.getNome());
-            existente.setCpf(dto.getCpf());
-            existente.setCargo(dto.getCargo());
-            existente.setTelefone(dto.getTelefone());
-            Colaborador colaboradorSalvo = colaboradorRepository.save(existente);
-            return new ColaboradorResponseDTO(colaboradorSalvo);
+    private ColaboradorResponseDTO persistirColaborador(Colaborador colaborador) {
+        return new ColaboradorResponseDTO(DocumentoFiscal.persistir("cpf",
+                () -> colaboradorRepository.saveAndFlush(colaborador)));
+    }
+
+    private String validarCpf(String valor, Long idAtual) {
+        String cpf = DocumentoFiscal.cpf(valor, "CPF é obrigatório!");
+        if (colaboradorRepository.existeOutroCpf(DocumentoFiscal.semMascara(cpf), idAtual)) {
+            throw DocumentoFiscal.duplicado("cpf");
         }
-            throw new DatabaseException("Esse CPF já existe");
-        }
+        return cpf;
+    }
 }

@@ -1,6 +1,7 @@
 package com.marlondev.stockflow.controller.exceptions;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -17,6 +18,7 @@ public class StandardError implements Serializable {
     private String error;
     private String message;
     private String path;
+    private String campo;
 
     public StandardError(){
     }
@@ -67,5 +69,14 @@ public class StandardError implements Serializable {
 
     public void setPath(String path) {
         this.path = path;
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public String getCampo() {
+        return campo;
+    }
+
+    public void setCampo(String campo) {
+        this.campo = campo;
     }
 }

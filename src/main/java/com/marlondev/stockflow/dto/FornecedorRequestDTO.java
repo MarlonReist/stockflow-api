@@ -1,15 +1,12 @@
 package com.marlondev.stockflow.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import org.hibernate.validator.constraints.br.CNPJ;
 
 public class FornecedorRequestDTO {
 
     @NotBlank(message = "Nome é obrigatório!")
     private String nome;
 
-    @NotBlank(message = "CNPJ é obrigatório!")
-    @CNPJ
     private String cnpj;
 
     public FornecedorRequestDTO(){

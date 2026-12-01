@@ -22,7 +22,9 @@ public class Cliente implements Serializable {
     @Enumerated(EnumType.STRING)
     private TipoPessoaEnum tipoPessoa;
     private String nome;
+    @Column(unique = true)
     private String cpf;
+    @Column(unique = true)
     private String cnpj;
     private String responsavelContato;
     private String telefone;

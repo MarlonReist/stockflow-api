@@ -1,14 +1,11 @@
 package com.marlondev.stockflow.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import org.hibernate.validator.constraints.br.CPF;
 
 public class ColaboradorRequestDTO {
     @NotBlank(message = "Nome é obrigatório!")
     private String nome;
 
-    @NotBlank(message = "Cpf é obrigatório!")
-    @CPF(message = "Cpf inválido!")
     private String cpf;
 
     @NotBlank(message = "Cargo é obrigatório!")

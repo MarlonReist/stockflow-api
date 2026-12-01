@@ -4,7 +4,6 @@ import com.marlondev.stockflow.domain.Fornecedor;
 import com.marlondev.stockflow.dto.FornecedorRequestDTO;
 import com.marlondev.stockflow.dto.FornecedorResponseDTO;
 import com.marlondev.stockflow.repositories.FornecedorRepository;
-import com.marlondev.stockflow.services.exceptions.DatabaseException;
 import com.marlondev.stockflow.services.exceptions.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -23,14 +22,11 @@ public class FornecedorService {
 
     @Transactional
     public FornecedorResponseDTO salvarFornecedor(FornecedorRequestDTO dto){
-        if (fornecedorRepository.findByCnpj(dto.getCnpj()).isPresent()) {
-            throw new DatabaseException("Esse CNPJ já existe!");
-        }
+        String cnpj = validarCnpj(dto.getCnpj(), null);
         Fornecedor fornecedor = new Fornecedor();
         fornecedor.setNome(dto.getNome());
-        fornecedor.setCnpj(dto.getCnpj());
-        Fornecedor fornecedorSalvo = fornecedorRepository.save(fornecedor);
-        return new FornecedorResponseDTO(fornecedorSalvo);
+        fornecedor.setCnpj(cnpj);
+        return persistirFornecedor(fornecedor);
     }
 
     public FornecedorResponseDTO buscarPorId(Long id){
@@ -49,18 +45,26 @@ public class FornecedorService {
         return list.stream().map(FornecedorResponseDTO::new).collect(Collectors.toList());
     }
 
+    @Transactional
     public FornecedorResponseDTO atualizarFornecedor(Long id, FornecedorRequestDTO dto){
         Fornecedor existente = fornecedorRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
-        Fornecedor outroFornecedor = fornecedorRepository.findByCnpj(dto.getCnpj()).orElse(null);
+        String cnpj = validarCnpj(dto.getCnpj(), id);
+        existente.setNome(dto.getNome());
+        existente.setCnpj(cnpj);
+        return persistirFornecedor(existente);
+    }
 
-        if (outroFornecedor == null || outroFornecedor.getId().equals(existente.getId())) {
-            existente.setNome(dto.getNome());
-            existente.setCnpj(dto.getCnpj());
+    private FornecedorResponseDTO persistirFornecedor(Fornecedor fornecedor) {
+        return new FornecedorResponseDTO(DocumentoFiscal.persistir("cnpj",
+                () -> fornecedorRepository.saveAndFlush(fornecedor)));
+    }
 
-            Fornecedor fornecedorSalvo = fornecedorRepository.save(existente);
-            return new FornecedorResponseDTO(fornecedorSalvo);
+    private String validarCnpj(String valor, Long idAtual) {
+        String cnpj = DocumentoFiscal.cnpj(valor, "CNPJ é obrigatório!");
+        if (fornecedorRepository.existeOutroCnpj(DocumentoFiscal.semMascara(cnpj), idAtual)) {
+            throw DocumentoFiscal.duplicado("cnpj");
         }
-        throw new DatabaseException("Esse CNPJ já existe!");
+        return cnpj;
     }
 }

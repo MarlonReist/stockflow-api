@@ -1,6 +1,7 @@
 package com.marlondev.stockflow.controller.exceptions;
 
 import com.marlondev.stockflow.services.exceptions.DatabaseException;
+import com.marlondev.stockflow.services.exceptions.DocumentoException;
 import com.marlondev.stockflow.services.exceptions.ForbiddenException;
 import com.marlondev.stockflow.services.exceptions.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,10 +25,13 @@ public class ControllerExceptionHandler {
     }
 
     @ExceptionHandler(DatabaseException.class)
-    public ResponseEntity<StandardError> cpfDuplicado(DatabaseException e, HttpServletRequest request){
+    public ResponseEntity<StandardError> erroDeNegocio(DatabaseException e, HttpServletRequest request){
         String error = "DatabaseException";
         HttpStatus status = HttpStatus.BAD_REQUEST;
         StandardError err = new StandardError(Instant.now(), status.value(), error, e.getMessage(), request.getRequestURI());
+        if (e instanceof DocumentoException documentoException) {
+            err.setCampo(documentoException.getCampo());
+        }
         return ResponseEntity.status(status).body(err);
     }
 
