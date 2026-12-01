@@ -1,6 +1,7 @@
 package com.marlondev.stockflow.controller.exceptions;
 
 import com.marlondev.stockflow.services.exceptions.DatabaseException;
+import com.marlondev.stockflow.services.exceptions.ConsultaCnpjException;
 import com.marlondev.stockflow.services.exceptions.DocumentoException;
 import com.marlondev.stockflow.services.exceptions.ForbiddenException;
 import com.marlondev.stockflow.services.exceptions.ResourceNotFoundException;
@@ -15,6 +16,14 @@ import java.time.Instant;
 
 @ControllerAdvice
 public class ControllerExceptionHandler {
+
+    @ExceptionHandler(ConsultaCnpjException.class)
+    public ResponseEntity<StandardError> consultaCnpj(ConsultaCnpjException e, HttpServletRequest request) {
+        HttpStatus status = e.getStatus();
+        StandardError err = new StandardError(Instant.now(), status.value(), "ConsultaCnpjException",
+                e.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(status).body(err);
+    }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<StandardError> recursoNaoEncontrado(ResourceNotFoundException e, HttpServletRequest request){

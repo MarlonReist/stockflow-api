@@ -109,6 +109,7 @@ class DocumentoFiscalControllerTest {
             "clientes, cnpj, 11222333000181, 11.222.333/0001-81",
             "fornecedores, cnpj, 11.222.333/0001-81, 11.222.333/0001-81",
             "clientes, cnpj, 12abc34501de35, 12.ABC.345/01DE-35",
+            "clientes, cnpj, E2UFFDSC000135, E2.UFF.DSC/0001-35",
             "fornecedores, cnpj, 12.ABC.345/01DE-35, 12.ABC.345/01DE-35",
             "fornecedores, cnpj, 00.000.000/E08G-12, 00.000.000/E08G-12"
     })
