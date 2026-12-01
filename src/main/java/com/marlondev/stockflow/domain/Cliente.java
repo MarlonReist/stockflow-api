@@ -10,7 +10,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-@Table (name = "cliente") // indico o nome da tabela
+@Table(name = "cliente", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_cliente_cpf", columnNames = "cpf"),
+        @UniqueConstraint(name = "uk_cliente_cnpj", columnNames = "cnpj")
+})
 @Entity // indico que essa classe é uma entidade JPA
 public class Cliente implements Serializable {
     @Serial
@@ -22,9 +25,7 @@ public class Cliente implements Serializable {
     @Enumerated(EnumType.STRING)
     private TipoPessoaEnum tipoPessoa;
     private String nome;
-    @Column(unique = true)
     private String cpf;
-    @Column(unique = true)
     private String cnpj;
     private String responsavelContato;
     private String telefone;
