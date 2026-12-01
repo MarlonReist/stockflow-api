@@ -15,11 +15,14 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    @Value("${stockflow.jwt.secret}")
-    private String secret;
+    private final SecretKey chaveAssinatura;
 
     @Value("${stockflow.jwt.expiration-ms}")
     private Long expirationMs;
+
+    public JwtService(@Value("${stockflow.jwt.secret}") String secret) {
+        this.chaveAssinatura = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
 
     public String gerarToken(Usuario usuario) {
         Date agora = new Date();
@@ -32,12 +35,8 @@ public class JwtService {
                 .claim("perfil", usuario.getPerfil().name())
                 .issuedAt(agora)
                 .expiration(expiracao)
-                .signWith(getChaveAssinatura())
+                .signWith(chaveAssinatura)
                 .compact();
-    }
-
-    private SecretKey getChaveAssinatura() {
-        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
     public String extrairLogin(String token) {
@@ -55,7 +54,7 @@ public class JwtService {
 
     private Claims extrairClaims(String token) {
         return Jwts.parser()
-                .verifyWith(getChaveAssinatura())
+                .verifyWith(chaveAssinatura)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
