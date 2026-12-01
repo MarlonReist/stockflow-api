@@ -1,6 +1,7 @@
 package com.marlondev.stockflow.dto;
 
 import com.marlondev.stockflow.domain.Cliente;
+import com.marlondev.stockflow.domain.EnderecoCliente;
 import com.marlondev.stockflow.domain.enums.TipoPessoaEnum;
 import com.marlondev.stockflow.domain.enums.PropriedadeRoteadorEnum;
 
@@ -23,6 +24,7 @@ public class ClienteResponseDTO implements Serializable {
     private String email;
     private LocalDate dataCadastro;
     private String endereco;
+    private EnderecoCliente enderecoDetalhado;
     private String modeloRoteadorPrincipal;
     private PropriedadeRoteadorEnum propriedadeRoteadorPrincipal;
     private LocalDateTime dataAtualizacaoRoteador;
@@ -42,6 +44,7 @@ public class ClienteResponseDTO implements Serializable {
         email = cliente.getEmail();
         dataCadastro = cliente.getDataCadastro();
         endereco = cliente.getEndereco();
+        enderecoDetalhado = cliente.getEnderecoDetalhado();
         responsavelContato = cliente.getResponsavelContato();
         modeloRoteadorPrincipal = cliente.getModeloRoteadorPrincipal();
         propriedadeRoteadorPrincipal = cliente.getPropriedadeRoteadorPrincipal();
@@ -130,6 +133,10 @@ public class ClienteResponseDTO implements Serializable {
 
     public void setEndereco(String endereco) {
         this.endereco = endereco;
+    }
+
+    public EnderecoCliente getEnderecoDetalhado() {
+        return enderecoDetalhado;
     }
 
     public String getModeloRoteadorPrincipal() { return modeloRoteadorPrincipal; }

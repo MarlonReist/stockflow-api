@@ -197,6 +197,27 @@ class DocumentoFiscalControllerTest {
                 .andExpect(jsonPath("$.message").value("Esse CPF já existe!"));
     }
 
+    @Test
+    void aceitaEnderecoEstruturadoEMantemContratoTextual() throws Exception {
+        String dados = corpo("cpf", "52998224725").replace("\"endereco\":\"Rua de teste\"", """
+                "enderecoDetalhado":{"cep":"01001-000","logradouro":"Praça da Sé","numero":"10",
+                "bairro":"Sé","uf":"SP","municipio":"São Paulo","codigoMunicipioIbge":3550308}
+                """);
+        mvc.perform(post("/clientes").contentType(MediaType.APPLICATION_JSON).content(dados))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.endereco").value("Praça da Sé, 10, Sé, São Paulo, SP, 01001-000"))
+                .andExpect(jsonPath("$.enderecoDetalhado.codigoMunicipioIbge").value(3550308));
+        mvc.perform(put("/clientes/1").contentType(MediaType.APPLICATION_JSON).content(dados))
+                .andExpect(status().isOk());
+        mvc.perform(put("/clientes/1").contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("cpf", "52998224725").replace("Rua de teste", cliente.getEndereco())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enderecoDetalhado.cep").value("01001-000"));
+        mvc.perform(post("/clientes").contentType(MediaType.APPLICATION_JSON)
+                        .content(dados.replace("01001-000", "01001")))
+                .andExpect(status().isBadRequest());
+    }
+
     private String corpo(String campo, String valor) {
         String tipo = campo.equals("cpf") ? "FISICA" : "JURIDICA";
         return """

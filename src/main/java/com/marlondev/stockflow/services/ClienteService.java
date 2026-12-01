@@ -65,7 +65,7 @@ public class ClienteService {
         cliente.setCnpj(dto.getTipoPessoa() == TipoPessoaEnum.JURIDICA ? documento : null);
         cliente.setTelefone(dto.getTelefone());
         cliente.setEmail(dto.getEmail());
-        cliente.setEndereco(dto.getEndereco());
+        aplicarEndereco(cliente, dto);
         cliente.setResponsavelContato(dto.getTipoPessoa() == TipoPessoaEnum.JURIDICA ? dto.getResponsavelContato() : null);
 
         return persistirCliente(cliente);
@@ -98,12 +98,21 @@ public class ClienteService {
         existente.setNome(dto.getNome());
         existente.setCpf(dto.getTipoPessoa() == TipoPessoaEnum.FISICA ? documento : null);
         existente.setCnpj(dto.getTipoPessoa() == TipoPessoaEnum.JURIDICA ? documento : null);
-        existente.setEndereco(dto.getEndereco());
+        aplicarEndereco(existente, dto);
         existente.setTelefone(dto.getTelefone());
         existente.setEmail(dto.getEmail());
         existente.setResponsavelContato(dto.getTipoPessoa() == TipoPessoaEnum.JURIDICA ? dto.getResponsavelContato() : null);
 
         return persistirCliente(existente);
+    }
+
+    private void aplicarEndereco(Cliente cliente, ClienteRequestDTO dto) {
+        if (dto.getEnderecoDetalhado() != null) {
+            cliente.setEnderecoDetalhado(dto.getEnderecoDetalhado());
+        } else if (!java.util.Objects.equals(cliente.getEndereco(), dto.getEndereco())) {
+            cliente.setEnderecoDetalhado(null);
+            cliente.setEndereco(dto.getEndereco());
+        }
     }
 
     private ClienteResponseDTO persistirCliente(Cliente cliente) {

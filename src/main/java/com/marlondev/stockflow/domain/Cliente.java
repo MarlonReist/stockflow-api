@@ -32,6 +32,8 @@ public class Cliente implements Serializable {
     private String email;
     private LocalDate dataCadastro;
     private String endereco;
+    @Embedded
+    private EnderecoCliente enderecoDetalhado;
     @Column(length = 150)
     private String modeloRoteadorPrincipal;
     @Enumerated(EnumType.STRING)
@@ -129,11 +131,19 @@ public class Cliente implements Serializable {
     }
 
     public String getEndereco() {
-        return endereco;
+        return enderecoDetalhado == null ? endereco : enderecoDetalhado.formatado();
     }
 
     public void setEndereco(String endereco) {
         this.endereco = endereco;
+    }
+
+    public EnderecoCliente getEnderecoDetalhado() {
+        return enderecoDetalhado;
+    }
+
+    public void setEnderecoDetalhado(EnderecoCliente enderecoDetalhado) {
+        this.enderecoDetalhado = enderecoDetalhado;
     }
 
     public String getModeloRoteadorPrincipal() { return modeloRoteadorPrincipal; }
