@@ -11,6 +11,8 @@ import com.marlondev.stockflow.dto.RedefinirSenhaResponseDTO;
 import com.marlondev.stockflow.repositories.RecuperacaoSenhaRepository;
 import com.marlondev.stockflow.repositories.UsuarioRepository;
 import com.marlondev.stockflow.services.exceptions.DatabaseException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,11 +28,13 @@ import java.util.List;
 @Service
 public class RecuperacaoSenhaService {
 
+    private static final Logger logger = LoggerFactory.getLogger(RecuperacaoSenhaService.class);
+
     @Value("${stockflow.frontend.url}")
     private String frontendUrl;
 
     private static final String MENSAGEM_SOLICITACAO =
-            "Se o login informado existir e estiver ativo, a recuperação de senha será enviada.";
+            "Se o e-mail informado estiver associado a uma conta ativa, você receberá o link de recuperação.";
 
     private final SecureRandom secureRandom = new SecureRandom();
     private final UsuarioRepository usuarioRepository;
@@ -53,16 +57,20 @@ public class RecuperacaoSenhaService {
         Usuario usuario = usuarioRepository.findByLogin(dto.getLogin()).orElse(null);
 
         if (usuario == null || usuario.getStatus() != StatusUsuario.ATIVO) {
-            return new EsqueciSenhaResponseDTO(true, MENSAGEM_SOLICITACAO, null);
+            return new EsqueciSenhaResponseDTO(true, MENSAGEM_SOLICITACAO);
         }
 
         cancelarRecuperacoesAbertas(usuario.getId());
         String token = criarRecuperacao(usuario);
 
         String linkRedefinicao = montarLinkRedefinicaoSenha(token);
-        emailService.enviarRecuperacaoSenha(usuario.getLogin(), usuario.getNome(), linkRedefinicao);
+        try {
+            emailService.enviarRecuperacaoSenha(usuario.getLogin(), usuario.getNome(), linkRedefinicao);
+        } catch (DatabaseException e) {
+            logger.warn("Falha no envio do e-mail de recuperação de senha.");
+        }
 
-        return new EsqueciSenhaResponseDTO(true, MENSAGEM_SOLICITACAO, token);
+        return new EsqueciSenhaResponseDTO(true, MENSAGEM_SOLICITACAO);
     }
 
     public RecuperacaoSenhaValidacaoResponseDTO validarToken(String token) {

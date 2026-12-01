@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.Map;
 
 public class StandardError implements Serializable {
 
@@ -19,6 +20,7 @@ public class StandardError implements Serializable {
     private String message;
     private String path;
     private String campo;
+    private Map<String, String> erros;
 
     public StandardError(){
     }
@@ -78,5 +80,14 @@ public class StandardError implements Serializable {
 
     public void setCampo(String campo) {
         this.campo = campo;
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    public Map<String, String> getErros() {
+        return erros;
+    }
+
+    public void setErros(Map<String, String> erros) {
+        this.erros = erros;
     }
 }

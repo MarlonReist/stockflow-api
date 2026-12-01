@@ -4,12 +4,9 @@ public class EsqueciSenhaResponseDTO {
 
     private Boolean solicitado;
     private String mensagem;
-    private String token;
-
-    public EsqueciSenhaResponseDTO(Boolean solicitado, String mensagem, String token) {
+    public EsqueciSenhaResponseDTO(Boolean solicitado, String mensagem) {
         this.solicitado = solicitado;
         this.mensagem = mensagem;
-        this.token = token;
     }
 
     public Boolean getSolicitado() {
@@ -20,7 +17,4 @@ public class EsqueciSenhaResponseDTO {
         return mensagem;
     }
 
-    public String getToken() {
-        return token;
-    }
 }

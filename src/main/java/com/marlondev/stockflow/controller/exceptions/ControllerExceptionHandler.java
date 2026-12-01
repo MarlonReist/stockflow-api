@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @ControllerAdvice
 public class ControllerExceptionHandler {
@@ -48,8 +50,13 @@ public class ControllerExceptionHandler {
     public ResponseEntity<StandardError> validacaoInvalida(MethodArgumentNotValidException e, HttpServletRequest request){
         String error = "MethodArgumentNotValidException";
         HttpStatus status = HttpStatus.BAD_REQUEST;
-        String mensagem = e.getBindingResult().getFieldErrors().get(0).getDefaultMessage();
+        String mensagem = e.getBindingResult().getAllErrors().getFirst().getDefaultMessage();
         StandardError err = new StandardError(Instant.now(), status.value(), error, mensagem, request.getRequestURI());
+        Map<String, String> erros = new LinkedHashMap<>();
+        for (var campo : e.getBindingResult().getFieldErrors()) {
+            erros.putIfAbsent(campo.getField(), campo.getDefaultMessage());
+        }
+        err.setErros(erros);
         return ResponseEntity.status(status).body(err);
     }
 
