@@ -11,8 +11,8 @@ import com.marlondev.stockflow.repositories.EntradaEstoqueRepository;
 import com.marlondev.stockflow.repositories.FornecedorRepository;
 import com.marlondev.stockflow.services.exceptions.DatabaseException;
 import com.marlondev.stockflow.services.exceptions.ResourceNotFoundException;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -52,10 +52,11 @@ public class EntradaEstoqueService {
         return new EntradaEstoqueResponseDTO(entradaEstoqueSalva);
     }
 
+    @Transactional(readOnly = true)
     public EntradaEstoqueResponseDTO buscarPorId(Long id){
         EntradaEstoque buscarEntradaEstoque = entradaEstoqueRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id));
-        return new EntradaEstoqueResponseDTO(buscarEntradaEstoque);
+        return new EntradaEstoqueResponseDTO(buscarEntradaEstoque, true);
     }
 
     @Transactional

@@ -1,11 +1,13 @@
 package com.marlondev.stockflow.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.marlondev.stockflow.domain.EntradaEstoque;
 import com.marlondev.stockflow.domain.enums.StatusEnum;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.List;
 
 public class EntradaEstoqueResponseDTO implements Serializable {
     @Serial
@@ -25,11 +27,16 @@ public class EntradaEstoqueResponseDTO implements Serializable {
     private Double valorTotalNotaFiscal;
     private Double totalCalculadoItens;
     private Double diferencaValor;
+    private List<EntradaItemResponseDTO> itens;
 
     public EntradaEstoqueResponseDTO(){
     }
 
     public EntradaEstoqueResponseDTO(EntradaEstoque entradaEstoque){
+        this(entradaEstoque, false);
+    }
+
+    public EntradaEstoqueResponseDTO(EntradaEstoque entradaEstoque, boolean incluirItens) {
         id = entradaEstoque.getId();
         dataEntrada = entradaEstoque.getDataEntrada();
         fornecedorId = entradaEstoque.getFornecedor().getId();
@@ -37,6 +44,9 @@ public class EntradaEstoqueResponseDTO implements Serializable {
         almoxarifadoId = entradaEstoque.getAlmoxarifado().getId();
         almoxarifadoNome = entradaEstoque.getAlmoxarifado().getNome();
         status = entradaEstoque.getStatus();
+        if (incluirItens) {
+            itens = entradaEstoque.getItens().stream().map(EntradaItemResponseDTO::new).toList();
+        }
         totalCalculadoItens = Math.round(
                 entradaEstoque.getItens()
                         .stream()
@@ -162,6 +172,11 @@ public class EntradaEstoqueResponseDTO implements Serializable {
 
     public Double getDiferencaValor() {
         return diferencaValor;
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public List<EntradaItemResponseDTO> getItens() {
+        return itens;
     }
 
     public void setDiferencaValor(Double diferencaValor) {
