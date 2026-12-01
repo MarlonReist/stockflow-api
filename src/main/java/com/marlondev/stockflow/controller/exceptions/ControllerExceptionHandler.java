@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -18,6 +19,14 @@ import java.util.Map;
 
 @ControllerAdvice
 public class ControllerExceptionHandler {
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<StandardError> erroHttp(ResponseStatusException e, HttpServletRequest request) {
+        var status = e.getStatusCode();
+        StandardError err = new StandardError(Instant.now(), status.value(), "ResponseStatusException",
+                e.getReason(), request.getRequestURI());
+        return ResponseEntity.status(status).headers(e.getHeaders()).body(err);
+    }
 
     @ExceptionHandler(ConsultaCnpjException.class)
     public ResponseEntity<StandardError> consultaCnpj(ConsultaCnpjException e, HttpServletRequest request) {
